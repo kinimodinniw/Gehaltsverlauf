@@ -86,6 +86,20 @@ form .chips{margin:0;padding:2px 0;flex-wrap:wrap;overflow:visible}form .chips b
 .diagramm text{font:13px Barlow,sans-serif;fill:var(--leise);font-variant-numeric:tabular-nums}
 .legende{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:15px;padding:8px 4px 0}
 .legende span{display:flex;align-items:center;gap:7px}.legende i{width:12px;height:12px;border-radius:3px;flex:none}
+.foto{display:grid;gap:8px}.foto .knopf{display:flex;gap:10px;cursor:pointer;color:var(--akzent);border-color:var(--akzent)}
+.foto svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.foto input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.fotostatus{background:var(--feld);border-radius:10px;padding:10px 12px;display:grid;gap:6px}
+h3{font-size:18px}
+.kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}@media(min-width:820px){.kacheln{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.kachel{display:grid;gap:2px;text-align:left;background:var(--flaeche);border:1px solid var(--flaeche);border-radius:14px;padding:12px 14px}
+.kachel .zahl{font-size:26px;line-height:1.15}.kachel .zahl small{font:400 15px Barlow,sans-serif;color:var(--leise)}
+.kachel[aria-pressed=true]{background:var(--flaeche)!important;border-color:var(--akzent)!important;color:var(--text);box-shadow:0 0 0 1px var(--akzent)}
+.balken{height:12px;border-radius:6px;background:var(--feld);overflow:hidden}.balken i{display:block;height:100%;background:var(--akzent);border-radius:6px}
+.daumen{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.daumen button{border:1px solid var(--linie);background:var(--feld);border-radius:10px;padding:6px;display:grid;gap:4px;color:var(--text)}
+.daumen img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:6px;display:block}
+.haken{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.haken input{width:22px;height:22px;margin:1px 0 0;accent-color:var(--akzent);flex:none}
 .stand{font:600 44px/1.05 "Barlow SC",sans-serif;font-variant-numeric:tabular-nums}
 .inf{display:flex;gap:12px;align-items:center;padding:6px 0;border-top:1px solid var(--linie)}.inf:first-child{border-top:0}.inf span{flex:1}.inf .eingabe{width:120px}
 .inf .eingabe input{min-height:40px;text-align:right}
@@ -110,8 +124,9 @@ dialog::backdrop{background:#0008}dialog h2{margin-bottom:14px}
  <a href="#erfassen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6 9.5v5M18 9.5v5"/></svg>Erfassen</a>
  <a href="#jahr"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Jahr</a>
  <a href="#verlauf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V11l3-2v11M10.5 20V6l3-2v16M17 20v-7l3-2v9M3 20h18"/></svg>Verlauf</a>
- <a href="#stunden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg>Stunden</a>
- <a href="#einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Einstellungen</a>
+ <a href="#salden"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg>Salden</a>
+ <a href="#archiv"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 5h17v4h-17zM5 9v10h14V9M10 13h4"/></svg>Archiv</a>
+ <a href="#einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>Mehr</a>
 </nav>
 <dialog id="dialog"></dialog>
 <div id="meldung" class="meldung" role="status" hidden></div><div id="tip"></div>
@@ -158,8 +173,8 @@ function compare(y){
  const real=base!=null&&inf!=null?((1+base/100)/(1+inf/100)-1)*100:null;
  return{a,b,inf,gTot,gAvg,base,real}}
 function hoursSeries(){
- const m={};E.forEach(e=>{if(e.h){const k=e.d.slice(0,7);m[k]=(m[k]||0)+e.h}});
- let run=0;return Object.keys(m).sort().map(k=>({k,d:m[k],s:run+=m[k]}))}
+ const m={};E.slice().sort((a,b)=>a.d.localeCompare(b.d)).forEach(e=>{if(e.h||e.s!=null){const k=e.d.slice(0,7),x=m[k]=m[k]||{d:0,s:null};x.d+=e.h||0;if(e.s!=null)x.s=e.s}});
+ let run=0;return Object.keys(m).sort().map(k=>{const x=m[k];run=x.s!=null?x.s:run+x.d;return{k,d:x.d,s:run,fix:x.s!=null}})}
 
 
 /* ---------- Diagramme ---------- */
@@ -200,19 +215,21 @@ const diag=(titel,unter,body,fuss="")=>`<section class="unter"><div class="kopf"
 /* ---------- Bausteine ---------- */
 let view="erfassen",yr=null,edit=null,flip=0,formArt=null;
 const zeile=(n,w,stark)=>`<div${stark?' class="stark"':""}><dt>${n}</dt><dd class="zahl">${w}</dd></div>`;
-const eintrag=e=>`<li><button data-e="${e.id}"><span>${dfmt(e.d)}</span><span class="zahl">${e.t=="h"?(e.h>0?"+":"")+hfmt(e.h)+" Std":eur(e.a)+" €"}</span><span class="klein">${ART[e.t]}${e.h&&e.t!="h"?` · ${e.h>0?"+":""}${hfmt(e.h)} Std`:""}</span><span class="klein rechts">${esc(e.n||"")}</span></button></li>`;
+const eintrag=e=>`<li><button data-e="${e.id}"><span>${dfmt(e.d)}</span><span class="zahl">${e.t=="h"?(e.h?(e.h>0?"+":"")+hfmt(e.h):"±0")+" Std":eur(e.a)+" €"}</span><span class="klein">${ART[e.t]}${e.h&&e.t!="h"?` · ${e.h>0?"+":""}${hfmt(e.h)} Std`:""}${e.s!=null?` · Stand ${hfmt(e.s)} Std`:""}</span><span class="klein rechts">${esc(e.n||"")}</span></button></li>`;
 const liste=(l,leer="Noch nichts")=>`<ul class="liste">${l.map(eintrag).join("")||`<li class="leer">${leer}</li>`}</ul>`;
 const AUTO={6:"u",11:"w"};
-function formular(e,art){const t=e?e.t:art||AUTO[+now().slice(5,7)]||"g";
- return`<form data-form="${e?"edit":"neu"}" novalidate>
-  <div class="chips" role="group" aria-label="Art">${Object.entries(ART).map(([k,n])=>`<button type="button" data-art="${k}" aria-pressed="${k==t}">${n}</button>`).join("")}</div>
+let fk=0;
+function formular(e,art,o={}){const t=e?e.t:art||AUTO[+now().slice(5,7)]||"g",mode=o.mode||(e?"edit":"neu"),k="f"+(++fk),neu=mode=="neu";
+ return`<form data-form="${mode}" novalidate>
+  <div class="chips" role="group" aria-label="Art">${Object.entries(ART).map(([a,n])=>`<button type="button" data-art="${a}" aria-pressed="${a==t}">${n}</button>`).join("")}</div>
   <input type="hidden" name="art" value="${t}">
-  <div class="feld" data-betrag ${t=="h"?"hidden":""}><label for="amt-${e?"e":"n"}">Betrag (netto)</label><div class="eingabe gross"><input id="amt-${e?"e":"n"}" name="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${e&&e.a?eur(e.a).replace(/\./g,""):""}"><b>€</b></div></div>
-  <div class="paar"><div class="feld"><label for="d-${e?"e":"n"}">Auszahlung am</label><div class="eingabe"><input id="d-${e?"e":"n"}" name="date" type="date" value="${e?e.d:now()}"></div></div>
-  <div class="feld"><label for="h-${e?"e":"n"}">Stunden</label><div class="eingabe"><input id="h-${e?"e":"n"}" name="hrs" inputmode="decimal" autocomplete="off" placeholder="${t=="h"?"z. B. 3":"optional"}" value="${e?.h?String(e.h).replace(".",","):""}"><b>Std</b></div></div></div>
+  <div class="feld" data-betrag ${t=="h"?"hidden":""}><label for="${k}a">Betrag (netto)</label><div class="eingabe gross"><input id="${k}a" name="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${e&&e.a?eur(e.a).replace(/\./g,""):""}"><b>€</b></div></div>
+  <div class="feld"><label for="${k}d">${t=="h"?"Datum":"Auszahlung am"}</label><div class="eingabe"><input id="${k}d" name="date" type="date" value="${e?.d||now()}"></div></div>
+  <div class="paar"><div class="feld"><label for="${k}h">Stunden lfd.</label><div class="eingabe"><input id="${k}h" name="hrs" inputmode="decimal" autocomplete="off" placeholder="${t=="h"?"z. B. 3":"optional"}" value="${e?.h?String(e.h).replace(".",","):""}"><b>Std</b></div></div>
+  <div class="feld"><label for="${k}s">AZK gesamt</label><div class="eingabe"><input id="${k}s" name="stand" inputmode="decimal" autocomplete="off" placeholder="optional" value="${e?.s!=null?String(e.s).replace(".",","):""}"><b>Std</b></div></div></div>
   <details ${e?.n?"open":""}><summary>Notiz</summary><div class="mehr"><div class="eingabe"><input name="note" maxlength="60" placeholder="z. B. Nachzahlung" value="${esc(e?.n||"")}" aria-label="Notiz"></div></div></details>
-  <div class="knoepfe">${e?`<button type="button" class="knopf" data-tun="abbrechen">Abbrechen</button>`:""}<button class="knopf haupt">${e?"Ändern":"Speichern"}</button></div>
-  ${e?`<button type="button" class="knopf weg" data-tun="loeschen">Eintrag löschen</button>`:""}</form>`}
+  <div class="knoepfe">${!neu||o.draft?`<button type="button" class="knopf" data-tun="${o.draft?"verwerfen":"abbrechen"}">${o.draft?"Verwerfen":"Abbrechen"}</button>`:""}<button class="knopf haupt">${neu?"Speichern":"Ändern"}</button></div>
+  ${!neu?`<button type="button" class="knopf weg" data-tun="loeschen">Eintrag löschen</button>`:""}</form>`}
 function oeffne(e,art){edit=e||null;const d=$("#dialog");d.innerHTML=`<h2>${e?"Eintrag ändern":ART[art]}</h2>`+formular(e,art);d.showModal();
  const f=d.querySelector(e||art!="h"?"[name=amt]":"[name=hrs]");if(f&&!e)f.focus()}
 function steuer(t,prev,next){return`<div class="steuer"><button class="knopf" data-s="-1" aria-label="Voriges Jahr" ${prev?"":"disabled"}>‹</button><h1>${t}</h1><button class="knopf" data-s="1" aria-label="Nächstes Jahr" ${next?"":"disabled"}>›</button></div>`}
@@ -227,7 +244,7 @@ function render(){
  if(view=="erfassen"){
   const p=pays().sort((a,b)=>b.d.localeCompare(a.d)),last=p[0],cy=ys[ys.length-1],s=cy!=null?stats(cy):null,hs=hoursSeries(),hl=hs[hs.length-1];
   h=`<div class="kopf"><h1>Lohntabelle</h1>${hl?`<span class="zahl">${hfmt(hl.s)} Std</span>`:""}</div>
-  <div class="zweispaltig"><section class="karte">${formular(null,formArt)}</section>
+  <div class="zweispaltig"><section class="karte unter" style="gap:16px"><div class="foto"><label class="knopf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Lohnzettel fotografieren<input type="file" data-foto accept="image/*" multiple></label><div id="fotostatus" class="fotostatus" role="status" hidden></div><p class="leise klein">Geld- und Zeitblatt gehen auch zusammen. Gelesen wird auf dem Gerät, und die App behält das Foto nicht, außer du legst es ins Zettelarchiv.</p></div>${formular(null,formArt)}</section>
   ${E.length?`<section><h2>Letzte Zahlung</h2><dl class="zeilen">${last?zeile(dfmt(last.d)+", "+ART[last.t],eur(last.a)+" €"):zeile("Noch keine","–")}</dl>
    ${s?`<h2 style="margin-top:22px">Jahr ${cy} bisher</h2><dl class="zeilen">${zeile("Summe <small>("+s.n+" Monate)</small>",eur(s.tot)+" €",1)}${zeile("Ø Monat ohne Sonderzahlungen",eur(s.avgEx)+" €")}${zeile("Ø Monat mit Sonderzahlungen",eur(s.avgAll)+" €")}${zeile("Stundenkonto",hl?hfmt(hl.s)+" Std <small>"+hl.k.slice(5)+"/"+hl.k.slice(0,4)+"</small>":"–")}</dl>`:""}</section>`
   :`<section><h2>Noch keine Daten auf diesem Gerät</h2><p class="leise" style="margin:8px 0 14px">Übernimm deine bisherigen Zahlungen aus gehalt.csv und stundenkonto.csv oder trag gleich die erste Zahlung ein. Alles bleibt nur auf diesem Gerät.</p><label class="knopf">Daten importieren<input type="file" data-imp accept=".json,.csv,application/json,text/csv,text/plain" multiple></label></section>`}</div>
@@ -256,15 +273,8 @@ function render(){
   const cmp=ys.map(compare),ci=cmp.map((c,i)=>c.base!=null||c.inf!=null?i:-1).filter(i=>i>=0);
   h+=diag("Lohn gegen Inflation","% zum Vorjahr",barChart(ci.map(i=>cats[i]),[{n:"Lohn",c:C_LOHN,v:ci.map(i=>cmp[i].base)},{n:"Inflation",c:C_INF,v:ci.map(i=>cmp[i].inf)}],{lab:v=>nf(v,0)+" %",tip:j=>{const c=cmp[ci[j]];return`${ys[ci[j]]}\nLohn: ${pct(c.base)}${c.gTot==null&&c.base!=null?" (Ø ohne Sonderz.)":""}\nInflation: ${pct(c.inf,false)}\nReal: ${pct(c.real)}`}}),`<p class="leise klein">Lohn ist die Steigerung der Jahressumme, bei unvollständigen Jahren die des Ø ohne Sonderzahlungen.</p>`);
   h+=`<section class="unter"><div class="kopf"><h2>Alle Jahre</h2><span class="leise klein">Zeile antippen öffnet das Jahr</span></div><div class="rollen"><table><thead><tr><th>Jahr</th><th>Summe</th><th>Ø mit</th><th>Ø ohne</th><th>Lohn</th><th>Infl.</th><th>Real</th></tr></thead><tbody>${ys.map((y,i)=>{const c=cmp[i],s=c.a;return`<tr data-y="${y}"><td>${y}${s.full?"":"*"}</td><td>${eur0(s.tot)}</td><td>${eur0(s.avgAll)}</td><td>${eur0(s.avgEx)}</td><td>${pct(c.base)}</td><td>${c.inf!=null?nf(c.inf,1):"–"}</td><td class="${c.real<0?"neg":c.real>0?"pos":""}">${pct(c.real)}</td></tr>`}).join("")}</tbody></table></div><p class="leise klein">* unvollständiges Jahr</p></section>`}
- if(view=="stunden"){
-  const hs=hoursSeries(),hl=hs[hs.length-1],byY={};hs.forEach(x=>{const y=x.k.slice(0,4);byY[y]=byY[y]||{d:0,s:0,n:0};byY[y].d+=x.d;byY[y].s=x.s;byY[y].n++});
-  const lastY=hl?+hl.k.slice(0,4):null,gap=lastY&&lastY<+now().slice(0,4);
-  h=`<h1>Stundenkonto</h1><div class="zweispaltig"><section class="karte"><div class="stand">${hl?hfmt(hl.s):"0"} Std</div><p class="leise">${hl?`Letzte Buchung ${MON[+hl.k.slice(5)-1]} ${hl.k.slice(0,4)}`:"Noch keine Stunden erfasst"}</p>
-   ${gap?`<p class="hinweis" style="margin-top:12px">Nach ${MON[+hl.k.slice(5)-1]} ${lastY} sind keine Stunden eingetragen. In der Numbers-Datei war 2025 leer. Trag die fehlenden Monate nach.</p>`:""}
-   <div class="knoepfe" style="margin-top:14px"><button class="knopf haupt" data-c="h">Stunden erfassen</button></div></section>
-   ${diag("Verlauf","Stand in Stunden",lineChart(hs.map(x=>{const y=x.k.slice(0,4),xl=y!=ly&&+y%2==0?"'"+y.slice(2):"";ly=y;return{v:x.s,tip:`${x.k.slice(5)}/${y}\n${x.d>0?"+":""}${hfmt(x.d)} Std, Stand ${hfmt(x.s)} Std`,xl}}),C_LOHN,v=>nf(v,0),true))}</div>`;
-  h+=`<section class="unter"><h2>Je Jahr</h2><div class="rollen"><table><thead><tr><th>Jahr</th><th>Buchungen</th><th>Zuwachs</th><th>Stand Ende</th></tr></thead><tbody>${Object.entries(byY).reverse().map(([y,v])=>`<tr><td>${y}</td><td>${v.n}</td><td>${v.d>0?"+":""}${hfmt(v.d)}</td><td>${hfmt(v.s)}</td></tr>`).join("")||"<tr><td>Noch nichts</td></tr>"}</tbody></table></div></section>`;
-  h+=`<section class="unter"><div class="kopf"><h2>Buchungen</h2><span class="leise klein">antippen ändert · nach rechts wischen löscht</span></div>${liste(E.filter(e=>e.h).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,24))}</section>`}
+ if(view=="salden")h=saldenSeite();
+ if(view=="archiv")h=archivSeite();
  if(view=="einstellungen"){
   const iy=[...new Set([...ys,...Object.keys(INF).map(Number)])].sort((a,b)=>b-a);
   h=`<h1>Einstellungen</h1><div class="zweispaltig"><div class="seite" style="padding:0">
@@ -276,17 +286,21 @@ function render(){
    <li>Alle Beträge sind netto, also die Auszahlungen.</li>
    <li>Die Juni-Zahlung enthält Gehalt und Urlaubsgeld, die November-Zahlung Gehalt und Weihnachtsgeld. „Ø ohne Sonderzahlungen“ lässt diese Monate und „Sonstiges“ weg.</li>
    <li>Die höhere Mai-Zahlung seit 2017 zählt auf deinen Wunsch als normales Gehalt. Für einzelne Fälle kannst du „Sonstiges“ wählen.</li>
-   <li>Stunden sind das Arbeitszeitkonto (AZK), als Zuwachs je Monat.</li>
+   <li>Stunden sind das Arbeitszeitkonto (AZK), als Zuwachs je Monat. Steht bei einem Eintrag „AZK gesamt“, zählt ab dort dieser Stand.</li>
+   <li>Begriffe vom Zettel: Arbeitszeitkonto = AZK, Persl. AZK = PZK, Flexi Saldo = Flexi, Übergabe Saldo = Übergabezeit, NschG Schichten = Nachtschichten (Jahresstand, ab 50 gibt es 4 Urlaubstage dazu), VPrpfl = KVP, BezUmRad = Firmenradl.</li>
+   <li>Salden zählen je Kalendermonat des Zeitnachweises, KVP und Firmenradl je Abrechnungsmonat.</li><li>Fotos vom Lohnzettel werden auf dem Gerät gelesen. Beim ersten Mal lädt die App dafür die Texterkennung (ca. 4 MB) aus dem Internet, das Foto selbst wird nicht verschickt.</li>
    <li>Steigerung zum Vorjahr: bei zwei vollen Jahren über die Jahressumme, sonst über den Ø ohne Sonderzahlungen.</li></ul></details>
   <details data-d="log" class="changelog"><summary>Changelog · v${LOG[0][0]}</summary>${LOG.map(([v,d,l])=>`<div><b>v${v}</b> <span class="leise">${d}</span><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}</details></section></div>
   <section class="unter"><h2>Daten</h2><div class="karte"><dl class="zeilen" style="margin:0">${zeile("Zahlungen",pays().length)}${zeile("Einträge gesamt",E.length)}</dl></div>
    <div class="knoepfe"><button class="knopf haupt" id="exp">Backup sichern</button><label class="knopf">Daten importieren<input type="file" data-imp accept=".json,.csv,application/json,text/csv,text/plain" multiple></label></div>
    <div class="knoepfe"><button class="knopf" id="csv">CSV exportieren</button><button class="knopf weg" id="wipe">Alles löschen</button></div>
-   <p class="leise klein">Importieren kannst du gehalt.csv und stundenkonto.csv (auch beide zugleich), eine CSV aus dieser App oder ein Backup. Doppelt importieren schadet nicht. Alle Daten bleiben nur auf diesem Gerät, nichts davon steht in der App-Datei. Sichere regelmäßig ein Backup.</p></section></div>`}
+   <p class="leise klein">Das Backup enthält Zahlungen, Monatswerte und Einstellungen, aber keine Fotos aus dem Zettelarchiv. Importieren kannst du gehalt.csv und stundenkonto.csv (auch beide zugleich), eine CSV aus dieser App oder ein Backup. Doppelt importieren schadet nicht. Alle Daten bleiben nur auf diesem Gerät, nichts davon steht in der App-Datei. Sichere regelmäßig ein Backup.</p></section></div>`}
  const v=$("#inhalt");v.innerHTML=`<div class="seite">${h}</div>`;v.classList.remove("fn","fp");if(flip){void v.offsetWidth;v.classList.add(flip>0?"fn":"fp");flip=0}
- open.forEach(d=>{const x=$(`details[data-d="${d}"]`);if(x)x.open=true})}
+ open.forEach(d=>{const x=$(`details[data-d="${d}"]`);if(x)x.open=true});if(view=="archiv")archivFuellen()}
 let ly="";
-const LOG=[["1.3","22.12.2026",["Neues Aussehen im Stil des Fahrtenbuchs: Schrift Barlow, Farben, Leiste mit Symbolen","Eingabe direkt auf der Startseite, Art als Auswahlknöpfe","Diagramme in hell und dunkel"]],
+const LOG=[["1.5","22.12.2026",["Neue Seite Salden: AZK, PZK, Flexi, Übergabezeit und Nachtschichten mit Verlauf und Jahresstatistik","Nachtschichten mit Fortschritt bis 50 (4 Urlaubstage)","KVP und Firmenradl vom Bezugsnachweis, Jahressummen","Neue Seite Zettelarchiv: Fotos nur dort lokal gespeichert, nach Monat geordnet","Fotos werden nach dem Auslesen verworfen, außer sie kommen ins Archiv"]],
+["1.4","22.12.2026",["Lohnzettel fotografieren: Auszahlung, Datum, Stunden und AZK-Stand werden erkannt und vor dem Speichern angezeigt","Texterkennung läuft auf dem Gerät, das Foto wird nicht verschickt","Stundenkonto übernimmt den Stand „AZK gesamt“ vom Lohnzettel"]],
+["1.3","22.12.2026",["Neues Aussehen im Stil des Fahrtenbuchs: Schrift Barlow, Farben, Leiste mit Symbolen","Eingabe direkt auf der Startseite, Art als Auswahlknöpfe","Diagramme in hell und dunkel"]],
 ["1.2","18.12.2026",["Neues dunkles App-Icon mit Geldscheinen und Euro-Münze"]],
 ["1.1","18.12.2026",["Keine Gehaltsdaten mehr in der App-Datei, alles bleibt nur auf dem Gerät","Import von gehalt.csv, stundenkonto.csv und eigener CSV","Alle Einträge löschen"]],
 ["1.0","18.12.2026",["Erste Version: Zahlungen mit Art und Stunden erfassen","Jahresübersicht mit Summe, Durchschnitt mit und ohne Sonderzahlungen, Vergleich mit Inflation","Verlauf als Diagramme, Stundenkonto","Backup, Import, CSV-Export, Dark Mode"]]];
@@ -296,14 +310,15 @@ const num=s=>{s=String(s??"").trim().replace(/\s|€/g,"");if(!s)return null;if(
 let mT=0;function toast(m,undo){const t=$("#meldung");t.textContent=m;if(undo){const b=document.createElement("button");b.textContent="Rückgängig";b.onclick=()=>{undo();save();render();t.hidden=true};t.append(b)}
  t.hidden=false;clearTimeout(mT);mT=setTimeout(()=>t.hidden=true,undo?5000:2000)}
 document.addEventListener("submit",ev=>{const f=ev.target.closest("[data-form]");if(!f)return;ev.preventDefault();
- const v=n=>f.elements[n].value,t=v("art"),d=v("date"),a=t=="h"?0:num(v("amt")),hh=num(v("hrs")),n=v("note").trim(),isEdit=f.dataset.form=="edit";
+ const v=n=>f.elements[n].value,t=v("art"),d=v("date"),a=t=="h"?0:num(v("amt")),hh=num(v("hrs")),st=num(v("stand")),n=v("note").trim(),isEdit=f.dataset.form=="edit";
  if(!d)return toast("Bitte Datum wählen");
  if(t!="h"&&!(a>0))return toast("Bitte Betrag eingeben");
  if(Number.isNaN(hh))return toast("Stunden unklar");
- if(t=="h"&&!hh)return toast("Bitte Stunden eingeben");
- const e={id:isEdit?edit.id:uid(),d,a:Math.round((a||0)*100),t};if(hh)e.h=Math.round(hh*100)/100;if(n)e.n=n.slice(0,60);
+ if(Number.isNaN(st))return toast("AZK gesamt unklar");
+ if(t=="h"&&!hh&&st==null)return toast("Bitte Stunden eingeben");
+ const e={id:isEdit?edit.id:uid(),d,a:Math.round((a||0)*100),t};if(hh)e.h=Math.round(hh*100)/100;if(st!=null)e.s=Math.round(st*100)/100;if(n)e.n=n.slice(0,60);
  if(isEdit){const old=edit,i=E.indexOf(old);E[i]=e;save();$("#dialog").close();render();toast("Geändert",()=>{E[E.indexOf(e)]=old})}
- else{E.push(e);save();if($("#dialog").open)$("#dialog").close();formArt=null;render();toast(t=="h"?`Gespeichert: ${hfmt(e.h)} Std`:`Gespeichert: ${eur(e.a)} €`,()=>E=E.filter(x=>x!==e))}});
+ else{E.push(e);save();const box=f.closest("[data-entwurf]");if(box){box.remove();if(!$("#dialog [data-entwurf]"))$("#dialog").close()}else if($("#dialog").open)$("#dialog").close();if(!box)formArt=null;render();toast(t=="h"?`Gespeichert: ${hfmt(e.h)} Std`:`Gespeichert: ${eur(e.a)} €`,()=>E=E.filter(x=>x!==e))}});
 $("#dialog").addEventListener("click",ev=>{if(ev.target.id=="dialog")ev.target.close()});
 function remove(e){E=E.filter(x=>x!==e);save();render();toast("Gelöscht",()=>E.push(e))}
 
@@ -330,9 +345,18 @@ document.addEventListener("scroll",hideTip,{passive:true});
 
 document.addEventListener("click",ev=>{
  const tp=ev.target.closest("[data-tip]");if(tp){showTip(tp,ev.clientX,ev.clientY);clearTimeout(tipT);tipT=setTimeout(hideTip,3000);return}
- const b=ev.target.closest("[data-art],[data-tun],[data-c],[data-s],[data-e],[data-th],[data-jahr],[data-y],#exp,#csv,#wipe,#infadd");if(!b)return;
+ const b=ev.target.closest("[data-sal],[data-sy],[data-monat],[data-zettel],[data-zweg],[data-art],[data-tun],[data-c],[data-s],[data-e],[data-th],[data-jahr],[data-y],#exp,#csv,#wipe,#infadd");if(!b)return;
  if(b.dataset.art){const f=b.closest("form"),k=b.dataset.art;f.elements.art.value=k;f.querySelectorAll("[data-art]").forEach(x=>x.setAttribute("aria-pressed",x==b));f.querySelector("[data-betrag]").hidden=k=="h";f.elements.hrs.placeholder=k=="h"?"z. B. 3":"optional";if(f.dataset.form=="neu")formArt=k;return}
+ if(b.dataset.sal){salWahl=b.dataset.sal;render();return}
+ if(b.dataset.sy){const yrs=[...new Set([...monate().map(m=>+m.slice(0,4)),...hoursSeries().map(x=>+x.k.slice(0,4))])].sort((a,c)=>a-c),i=yrs.indexOf(salYr)+ +b.dataset.sy;if(i>=0&&i<yrs.length){salYr=yrs[i];render()}return}
+ if(b.dataset.monat){oeffneMonat(b.dataset.monat);return}
+ if(b.dataset.zettel){zeigeZettel(b.dataset.zettel);return}
+ if(b.dataset.zweg){if(!confirm("Diesen Zettel aus dem Archiv löschen?"))return;archiv("readwrite",st=>st.delete(b.dataset.zweg)).then(()=>{$("#dialog").close();render();toast("Zettel gelöscht")});return}
+ if(b.dataset.tun=="nurarchiv"){speichereZettel(b.closest("form"),true);return}
+ if(b.dataset.tun=="monatweg"){const f=b.closest("form"),m=f.elements.monat.value,typ=f.dataset.typ;if(!M[m]?.[typ]||!confirm(`${typ=="geld"?"Bezugsnachweis":"Zeitnachweis"} ${monTxt(m)} löschen?`))return;
+  const id=typ=="geld"?M[m].geld.id:"z"+m.replace("-","");E=E.filter(e=>e.id!=id);delete M[m][typ];if(!M[m].zeit&&!M[m].geld)delete M[m];save();sichereM();$("#dialog").close();render();toast("Gelöscht");return}
  if(b.dataset.tun=="abbrechen"){$("#dialog").close();return}
+ if(b.dataset.tun=="verwerfen"){b.closest("[data-entwurf]").remove();if(!$("#dialog [data-entwurf]"))$("#dialog").close();return}
  if(b.dataset.tun=="loeschen"){const e=edit;$("#dialog").close();remove(e);return}
  if(b.dataset.th){THEME=b.dataset.th;try{localStorage.setItem(TKEY,THEME)}catch(e){}applyTheme();render()}
  else if(b.dataset.jahr){CFG.jahr=b.dataset.jahr;save();render()}
@@ -341,12 +365,13 @@ document.addEventListener("click",ev=>{
  else if(b.dataset.s)step(+b.dataset.s);
  else if(b.dataset.y){yr=+b.dataset.y;location.hash="#jahr"}
  else if(b.id=="infadd"){const y=parseInt($("#infy").value);if(!(y>1990&&y<2100))return toast("Bitte Jahr eingeben");if(!(y in INF))INF[y]=null;save();render()}
- else if(b.id=="wipe"){if(!E.length)return;if(!confirm(`Alle ${E.length} Einträge auf diesem Gerät löschen? Sicher vorher ein Backup.`))return;const old=E;E=[];save();render();toast("Alles gelöscht",()=>E=old)}
- else if(b.id=="exp")share(new File([JSON.stringify({app:"lohntabelle",version:1,entries:E,inflation:INF,cfg:CFG})],"lohntabelle-backup-"+now()+".json",{type:"application/json"}));
- else if(b.id=="csv"){const rows=[["datum","betrag","art","stunden","notiz"],...E.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[e.d,(e.a/100).toFixed(2).replace(".",","),ART[e.t][1],e.h?String(e.h).replace(".",","):"",'"'+(e.n||"").replace(/"/g,'""')+'"'])];
+  else if(b.id=="wipe"){if(!E.length&&!monate().length)return;if(!confirm(`Alle ${E.length} Einträge und ${monate().length} Monatswerte auf diesem Gerät löschen? Das Zettelarchiv bleibt. Sichere vorher ein Backup.`))return;const old=E,oldM=M;E=[];M={};save();sichereM();render();toast("Alles gelöscht",()=>{E=old;M=oldM;sichereM()})}
+ else if(b.id=="exp")share(new File([JSON.stringify({app:"lohntabelle",version:2,entries:E,inflation:INF,cfg:CFG,monate:M})],"lohntabelle-backup-"+now()+".json",{type:"application/json"}));
+ else if(b.id=="csv"){const rows=[["datum","betrag","art","stunden","azk_stand","notiz"],...E.slice().sort((a,b)=>a.d.localeCompare(b.d)).map(e=>[e.d,(e.a/100).toFixed(2).replace(".",","),ART[e.t][1],e.h?String(e.h).replace(".",","):"",e.s!=null?String(e.s).replace(".",","):"",'"'+(e.n||"").replace(/"/g,'""')+'"'])];
   share(new File(["\ufeff"+rows.map(r=>r.join(";")).join("\n")],"lohntabelle-"+now()+".csv",{type:"text/csv"}))}});
 function share(f){if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f]}).catch(()=>{});else{const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}
 document.addEventListener("change",async ev=>{const t=ev.target;
+ if(t.dataset.zmonat){if(!/^\d{4}-\d\d$/.test(t.value))return;const id=t.dataset.zmonat;const z=(await archiv("readonly",st=>st.getAll())).find(x=>x.id==id);if(z){z.monat=t.value;await archiv("readwrite",st=>st.put(z));render();toast("Monat geändert")}return}
  if(t.dataset.inf){const v=num(t.value);if(Number.isNaN(v))return toast("Zahl unklar");INF[t.dataset.inf]=v;save();toast("Inflation "+t.dataset.inf+" gespeichert");return}
  if(!t.matches("[data-imp]")||!t.files.length)return;
  let n=0;const m=new Map(E.map(e=>[e.id,e]));
@@ -354,11 +379,12 @@ document.addEventListener("change",async ev=>{const t=ev.target;
    const list=/^\s*[\[{]/.test(txt)?fromJSON(JSON.parse(txt)):fromCSV(txt);
    list.forEach(e=>m.set(e.id,e));n+=list.length}catch(e){alert(`${f.name} konnte nicht gelesen werden.`+(e&&e.message?"\n"+e.message:""))}}
  E=[...m.values()];save();render();t.value="";if(n)toast(n+" Einträge importiert")});
-const clean=e=>({id:e.id,d:e.d,a:e.a,t:e.t,...(e.h?{h:Math.round(e.h*100)/100}:{}),...(typeof e.n=="string"&&e.n?{n:e.n.slice(0,60)}:{})});
+const clean=e=>({id:e.id,d:e.d,a:e.a,t:e.t,...(e.h?{h:Math.round(e.h*100)/100}:{}),...(e.s!=null&&isFinite(e.s)?{s:Math.round(e.s*100)/100}:{}),...(typeof e.n=="string"&&e.n?{n:e.n.slice(0,60)}:{})});
 function fromJSON(d){if(!Array.isArray(d.entries))throw Error("Kein Backup dieser App");
  if(d.inflation&&typeof d.inflation=="object")for(const[k,v]of Object.entries(d.inflation))if(/^\d{4}$/.test(k)&&(v==null||isFinite(v)))INF[k]=v;
  if(d.cfg&&["fj","kj"].includes(d.cfg.jahr))CFG.jahr=d.cfg.jahr;
- return d.entries.filter(e=>ART[e.t]&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&Number.isInteger(e.a)&&e.a>=0&&/^[\w-]+$/.test(e.id)&&(e.h==null||isFinite(e.h))).map(clean)}
+ if(d.monate&&typeof d.monate=="object"){for(const[k,v]of Object.entries(d.monate))if(/^\d{4}-\d\d$/.test(k)&&v&&typeof v=="object"){const r={};for(const t of["zeit","geld"])if(v[t]&&typeof v[t]=="object"){r[t]={};for(const[f,x]of Object.entries(v[t]))if(/^[a-z_]+$/.test(f)&&(typeof x=="number"&&isFinite(x)||f=="datum"&&/^\d{4}-\d\d-\d\d$/.test(x)||f=="id"&&/^[\w-]+$/.test(x)))r[t][f]=x}M[k]={...M[k],...r}}sichereM()}
+ return d.entries.filter(e=>ART[e.t]&&/^\d{4}-\d\d-\d\d$/.test(e.d)&&Number.isInteger(e.a)&&e.a>=0&&/^[\w-]+$/.test(e.id)&&(e.h==null||isFinite(e.h))&&(e.s==null||isFinite(e.s))).map(clean)}
 function parseCSV(txt){const first=txt.split(/\r?\n/)[0],sep=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?";":",";
  const rows=[];let row=[],f="",q=false;
  for(let i=0;i<txt.length;i++){const c=txt[i];
@@ -370,15 +396,208 @@ const ARTMAP={normal:"g",gehalt:"g",urlaubsgeld:"u",weihnachtsgeld:"w",sonstiges
 const dnum=s=>{s=String(s||"").trim();if(!s)return null;if(/^-?\d+(\.\d+)?$/.test(s))return+s;return num(s)};
 function fromCSV(txt){const R=parseCSV(txt),k=R.length?Object.keys(R[0]):[];
  if(k.includes("monat")&&k.some(x=>x.startsWith("lfd"))){const col=k.find(x=>x.startsWith("lfd"));
-  return R.filter(r=>/^\d{4}-\d\d$/.test(r.monat)&&dnum(r[col])).map(r=>clean({id:"h"+r.monat.replace("-",""),d:r.monat+"-28",a:0,t:"h",h:dnum(r[col])}))}
+  const gc=k.find(x=>x.startsWith("gesamt"));
+  return R.filter(r=>/^\d{4}-\d\d$/.test(r.monat)&&dnum(r[col])).map(r=>{const g=gc?dnum(r[gc]):null;return clean({id:"h"+r.monat.replace("-",""),d:r.monat+"-28",a:0,t:"h",h:dnum(r[col]),s:Number.isNaN(g)?null:g})})}
  const bc=k.find(x=>x.startsWith("betrag"));if(!k.includes("datum")||!bc)throw Error("Spalten datum und betrag fehlen");
  const seen={};
  return R.map(r=>{let d=r.datum;const de=d.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(de)d=`${de[3]}-${de[2].padStart(2,"0")}-${de[1].padStart(2,"0")}`;
-  const t=ARTMAP[(r.art||"normal").toLowerCase()]||"g",a=t=="h"?0:dnum(r[bc]),h=dnum(r.stunden);
-  if(!/^\d{4}-\d\d-\d\d$/.test(d)||(t!="h"&&!(a>0))||Number.isNaN(h))return null;
+  const t=ARTMAP[(r.art||"normal").toLowerCase()]||"g",a=t=="h"?0:dnum(r[bc]),h=dnum(r.stunden),sg=dnum(r.azk_stand);
+  if(!/^\d{4}-\d\d-\d\d$/.test(d)||(t!="h"&&!(a>0))||Number.isNaN(h)||(t=="h"&&!h&&sg==null))return null;
   let id="c"+d.replace(/-/g,"")+t;seen[id]=(seen[id]||0)+1;if(seen[id]>1)id+=seen[id];
-  return clean({id,d,a:Math.round((a||0)*100),t,h,n:r.notiz||""})}).filter(Boolean)}
-const VIEWS=["erfassen","jahr","verlauf","stunden","einstellungen"];
-function route(){const v=location.hash.slice(1);view=VIEWS.includes(v)?v:"erfassen";render();scrollTo(0,0)}
+  return clean({id,d,a:Math.round((a||0)*100),t,h,s:Number.isNaN(sg)?null:sg,n:r.notiz||""})}).filter(Boolean)}
+
+/* ---------- Lohnzettel per Foto (Texterkennung auf dem Gerät) ---------- */
+const OCR=Object.assign({lib:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js",worker:"https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js",core:"https://cdn.jsdelivr.net/npm/tesseract.js-core@5.1.1",lang:"https://cdn.jsdelivr.net/npm/@tesseract.js-data/deu/4.0.0_best_int"},window.LT_OCR||{});
+let ocrW=null;
+function ladeSkript(u){return new Promise((ok,nein)=>{const s=document.createElement("script");s.src=u;s.onload=ok;s.onerror=()=>nein(Error("Texterkennung konnte nicht geladen werden. Bitte beim ersten Mal mit Internet versuchen."));document.head.append(s)})}
+async function ocrWorker(status){if(ocrW)return ocrW;if(!window.Tesseract)await ladeSkript(OCR.lib);
+ ocrW=await Tesseract.createWorker("deu",1,{workerPath:OCR.worker,corePath:OCR.core,langPath:OCR.lang,logger:m=>{if(m.status&&m.progress!=null)status(m.status.includes("recogniz")?"Lese Text":"Lade Texterkennung",m.progress)}});return ocrW}
+/* Bild verkleinern, Graustufen, lokale Schwelle, lange Tabellenlinien entfernen */
+async function vorbereiten(file){const bmp=await createImageBitmap(file,{imageOrientation:"from-image"});const k=Math.min(1,2048/Math.max(bmp.width,bmp.height)),w=Math.round(bmp.width*k),h=Math.round(bmp.height*k);
+ const c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d",{willReadFrequently:true});x.drawImage(bmp,0,0,w,h);bmp.close?.();
+ const id=x.getImageData(0,0,w,h),p=id.data,g=new Float32Array(w*h);for(let i=0;i<w*h;i++)g[i]=.299*p[i*4]+.587*p[i*4+1]+.114*p[i*4+2];
+ const I=new Float64Array((w+1)*(h+1));for(let y=0;y<h;y++){let r=0;for(let xx=0;xx<w;xx++){r+=g[y*w+xx];I[(y+1)*(w+1)+xx+1]=I[y*(w+1)+xx+1]+r}}
+ const R=Math.round(25*Math.max(w,h)/2048)||1,ink=new Uint8Array(w*h);
+ for(let y=0;y<h;y++){const y0=Math.max(0,y-R),y1=Math.min(h,y+R+1);for(let xx=0;xx<w;xx++){const x0=Math.max(0,xx-R),x1=Math.min(w,xx+R+1);
+  const m=(I[y1*(w+1)+x1]-I[y0*(w+1)+x1]-I[y1*(w+1)+x0]+I[y0*(w+1)+x0])/((y1-y0)*(x1-x0));ink[y*w+xx]=g[y*w+xx]<m*.8?1:0}}
+ const L=Math.round(60*Math.max(w,h)/2048),out=ink.slice();
+ for(let y=0;y<h;y++){let xx=0;while(xx<w){if(ink[y*w+xx]){const s=xx;while(xx<w&&ink[y*w+xx])xx++;if(xx-s>L)out.fill(0,y*w+s,y*w+xx)}else xx++}}
+ for(let xx=0;xx<w;xx++){let y=0;while(y<h){if(ink[y*w+xx]){const s=y;while(y<h&&ink[y*w+xx])y++;if(y-s>L)for(let q=s;q<y;q++)out[q*w+xx]=0}else y++}}
+ for(let i=0;i<w*h;i++){const v=out[i]?0:255;p[i*4]=p[i*4+1]=p[i*4+2]=v;p[i*4+3]=255}x.putImageData(id,0,0);return c}
+const zahl=s=>{if(s==null)return null;const neg=/^-|-$/.test(s.trim());const v=+s.replace(/[^\d,]/g,"").replace(",",".");return isFinite(v)?(neg?-v:v):null};
+const BETRAG="(-?\\d{1,3}(?:[.,\\s]?\\d{3})*,\\d{2}-?)";
+const MONATE={jänner:1,januar:1,jaenner:1,februar:2,märz:3,maerz:3,april:4,mai:5,juni:6,juli:7,august:8,september:9,oktober:10,november:11,dezember:12};
+function lies(re,txts){for(const t of txts){const m=t.match(re);if(m)return m}return null}
+const alleBetraege=l=>[...l.matchAll(new RegExp(BETRAG,"g"))].map(m=>zahl(m[1]));
+function haeufigste(l){const c=new Map();l.filter(x=>(x?.v??x)!=null&&isFinite(x?.v??x)).forEach(x=>{const v=x?.v??x;c.set(v,(c.get(v)||0)+(x?.w||1))});return[...c.entries()].sort((x,y)=>y[1]-x[1])[0]?.[0]??null}
+function sammle(txts,res){const out=[];txts.forEach(t=>res.forEach(re=>{for(const m of t.matchAll(new RegExp(re.source,re.flags.includes("g")?re.flags:re.flags+"g")))out.push({v:zahl(m[1]),w:re.w||1})}));return out}
+const R=(s,f="i",w=2)=>Object.assign(new RegExp(s.replace(/#B#/g,BETRAG),f),{w});
+function werteGeld(txts){
+ const zeilen=txts.flatMap(t=>t.split("\n")),abr=lies(/Abrechnung\s*f\S{0,2}r\s*(\d{1,2})\s*\/\s*(\d{4})/i,txts);
+ const am=abr?+abr[1]:null,ay=abr?+abr[2]:null;
+ let ok=null;const kand=[];
+ zeilen.forEach((l,i)=>{if(!/uszahl/i.test(l))return;const nach=l.split(/uszahl\S*/i).pop(),az=alleBetraege(nach)[0];if(az==null)return;kand.push(az);
+  const davor=alleBetraege((zeilen[i-1]||"")+" "+l.split(/uszahl/i)[0]);for(const x of davor)for(const y of davor)if(x>y&&Math.abs(x-y-az)<.005)ok=ok||{a:az,b:x,z:y}});
+ const a=ok?.a??haeufigste(kand);
+ const ds=[];txts.forEach(t=>{for(const m of t.matchAll(/(?<![\d.,])(\d{1,2})\.(\d{2})\.?(\d{2}|\d{4})(?![\d,])/g)){const d=+m[1],mo=+m[2],y=m[3].length==2?2000+ +m[3]:+m[3];if(d>=1&&d<=31&&mo>=1&&mo<=12&&y>2000&&y<2100)ds.push([y,mo,d])}});
+ let d=null,geschaetzt=false;const pass=x=>!am||(x[0]*12+x[1])-(ay*12+am)>=0&&(x[0]*12+x[1])-(ay*12+am)<=1;
+ const dd=ds.find(pass);if(dd)d=`${dd[0]}-${String(dd[1]).padStart(2,"0")}-${String(dd[2]).padStart(2,"0")}`;
+ else if(am){const y=am==12?ay+1:ay,m=am==12?1:am+1;d=`${y}-${String(m).padStart(2,"0")}-15`;geschaetzt=true}
+ const monat=abr?`${abr[2]}-${abr[1].padStart(2,"0")}`:d?d.slice(0,7):null;
+ const z={kvp:haeufigste(sammle(txts,[R("VPr\\S{0,3}[^\\d\\n]{0,12}#B#")])),radl:haeufigste(sammle(txts,[R("BezUm\\S{0,4}[^\\d\\n]{0,12}#B#")])),brutto:ok?.b??null,abz:ok?.z??null};
+ const t=AUTO[d?+d.slice(5,7):0]||"g";
+ return{typ:"geld",monat,e:{d:d||now(),a:Math.round((a||0)*100),t},z,sicher:!!ok,geschaetzt,fehlt:[a==null&&"Auszahlung",!d&&"Datum",z.kvp==null&&"KVP",z.radl==null&&"Firmenradl"].filter(Boolean)}}
+function werteZeit(txts){
+ const LFD="\\W{0,3}[lI1|]?f?d\\S{0,2}\\W{0,3}Pe\\S*",GES="\\W{0,3}Ges\\S*",W="[^\\d\\n]{0,12}",BV=(x)=>R(x,"i",1);
+ const pat={azk_l:[R("Arbeitszeitkont\\S*"+LFD+W+"#B#"),BV("#B#\\W{0,4}Pers\\S*\\W{0,3}AZK"+LFD)],azk_g:[R("Arbeitszeitkont\\S*"+GES+W+"#B#"),R("Arbeitszeitkont\\S*"+LFD+"[^\\n]*\\n[^\\n]{0,30}?Gesamt"+W+"#B#"),BV("#B#\\W{0,4}Pers\\S*\\W{0,3}AZK"+GES)],
+  pzk_l:[R("Pers\\S*\\W{0,3}AZK"+LFD+W+"#B#")],pzk_g:[R("Pers\\S*\\W{0,3}AZK"+GES+W+"#B#")],
+  flexi_l:[R("F\\S{0,2}ex\\S{0,2}\\W{0,2}Saldo"+LFD+W+"#B#")],flexi_g:[R("F\\S{0,2}ex\\S{0,2}\\W{0,2}Saldo"+GES+W+"#B#")],
+  ueb_l:[R("bergabe\\W{0,2}Saldo"+LFD+W+"#B#")],ueb_g:[R("bergabe\\W{0,2}Saldo"+GES+W+"#B#")],
+  ns:[R("N\\S{0,2}ch\\S{0,2}\\W{0,3}Schichten"+W+"#B#")],nsh:[R("N\\S{0,2}ch\\S{0,2}\\W{0,2}Stunden\\W{0,3}kum\\S*"+W+"#B#")],url:[R("Ur\\S{0,2}aubsrest"+W+"#B#")]};
+ const z={},alt={};for(const [k,res] of Object.entries(pat)){const c=sammle(txts,res);z[k]=haeufigste(c);const u=[...new Set(c.map(x=>x.v))].filter(v=>v!=null&&v!==z[k]);if(u.length)alt[k]=u}
+ const st=lies(/Stichtag\s*(\d{1,2})\.(\d{1,2})\.(\d{4})/i,txts),mo=lies(/Monat\W{0,3}([A-Za-zÄäÖöÜü]+)\s*(\d{4})/,txts);
+ let monat=null;if(st)monat=`${st[3]}-${st[2].padStart(2,"0")}`;else if(mo&&MONATE[mo[1].toLowerCase()])monat=`${mo[2]}-${String(MONATE[mo[1].toLowerCase()]).padStart(2,"0")}`;
+ // AZK gesamt gegen Vormonat prüfen
+ let quelle="";if(monat&&z.azk_l!=null){const vor=hoursSeries().filter(x=>x.k<monat).pop(),kand=[z.azk_g,...(alt.azk_g||[])];if(vor&&vor.fix&&kand.includes(vor.s+z.azk_l)){z.azk_g=vor.s+z.azk_l;alt.azk_g=kand.filter(v=>v!==z.azk_g);quelle="passt zum Vormonat"}}
+ // Gesamt = Vormonat + lfd. für alle Konten, wenn Vormonat vorhanden
+ if(monat){const vm=monate().filter(m=>m<monat&&M[m].zeit).pop();if(vm){const v=M[vm]?.zeit;if(v)KONTEN.forEach(([k])=>{const kand=[z[k+"_g"],...(alt[k+"_g"]||[])].filter(x=>x!=null);if(v[k+"_g"]!=null&&z[k+"_l"]!=null){const soll=+(v[k+"_g"]+z[k+"_l"]).toFixed(2);if(kand.includes(soll)){z[k+"_g"]=soll;alt[k+"_g"]=kand.filter(x=>x!==soll)}}})}}
+ const unsicher=Object.keys(alt).filter(k=>alt[k].length);
+ return{typ:"zeit",monat,z,alt,quelle,sicher:!unsicher.length,fehlt:ZEIT_F.filter(([k])=>z[k]==null).map(x=>x[1]).concat(monat?[]:["Monat"])}}
+let ENTW=[];
+async function fotoLesen(files,archivModus){
+ const box=$("#fotostatus"),status=(t,p)=>{if(box){box.hidden=false;box.innerHTML=`<span>${t}${p!=null?" · "+Math.round(p*100)+" %":""}</span>`}};
+ const erg=[];try{status("Lade Texterkennung");const w=await ocrWorker(status);
+  for(const [i,f] of files.entries()){status(`Bild ${i+1} von ${files.length} wird vorbereitet`);const c=await vorbereiten(f),txts=[];
+   for(const psm of ["3","6"]){await w.setParameters({tessedit_pageseg_mode:psm});const r=await w.recognize(c);txts.push(r.data.text)}
+   c.width=c.height=0;if(OCR.debug)(window.LT_LAST=window.LT_LAST||[]).push(txts);
+   const all=txts.join("\n"),v=/Arbeitszeitkonto|Stichtag|Zeitkonto/i.test(all)&&!/uszahlung|Brutto/i.test(all)?werteZeit(txts):/uszahlung|Brutto|Abrechnung f/i.test(all)?werteGeld(txts):{typ:"?",monat:null,fehlt:[]};
+   v.datei=f;erg.push(v)}
+ }catch(e){status(e.message||"Texterkennung fehlgeschlagen");return}
+ if(box)box.hidden=true;ENTW=erg;zeigeEntwuerfe(erg,archivModus)}
+function zeigeEntwuerfe(erg,archivModus){const d=$("#dialog");
+ d.innerHTML=`<h2>Vom Lohnzettel gelesen</h2><p class="leise klein" style="margin-bottom:14px">Bitte prüfen, die Texterkennung verwechselt gern 1 und 7 oder 6 und 8. Eingetragen wird erst mit Speichern. ${archivModus?"":"Das Foto behält die App danach nicht, außer du setzt das Häkchen fürs Archiv."}</p>`+
+ erg.map((v,i)=>{if(v.typ=="?")return`<section data-entwurf class="karte" style="background:var(--feld);margin-bottom:14px"><p class="hinweis" style="margin-bottom:10px">Auf diesem Bild habe ich keinen Lohnzettel erkannt.${archivModus?" Du kannst es trotzdem ablegen.":" Versuch es mit einem geraderen, hellen Foto."}</p>${archivModus?`<form data-form="zettel" data-typ="?" data-i="${i}" novalidate><div class="feld"><label>Monat</label><div class="eingabe"><input name="monat" type="month" value="${now().slice(0,7)}"></div></div><div class="knoepfe"><button type="button" class="knopf" data-tun="verwerfen">Verwerfen</button><button class="knopf haupt">Ins Archiv</button></div></form>`:`<div class="knoepfe"><button type="button" class="knopf" data-tun="verwerfen">Verwerfen</button></div>`}</section>`;
+  const dup=v.typ=="geld"?E.find(x=>x.d==v.e.d&&x.t!="h"):v.monat&&M[v.monat]?.zeit;
+  const alt=v.alt?Object.entries(v.alt).filter(([,l])=>l.length).map(([k,l])=>`${ZEIT_F.find(x=>x[0]==k)[1]}: auch ${l.map(sfmt).join(" oder ")}`):[];
+  const msg=[v.typ=="geld"?(v.sicher?"✓ Geprüft: Brutto minus Abzüge ergibt die Auszahlung.":"⚠️ Auszahlung nicht gegengeprüft, bitte mit dem Zettel vergleichen."):(v.sicher?`✓ Alle Werte eindeutig gelesen${v.quelle?", AZK "+v.quelle:""}.`:`⚠️ Unsicher gelesen, bitte vergleichen: ${alt.join("; ")}.`),
+   v.geschaetzt?"⚠️ Valutatag nicht lesbar, angenommen ist der 15. nach dem Abrechnungsmonat.":"",
+   v.fehlt.length?`⚠️ Nicht gefunden: ${v.fehlt.join(", ")}.`:"",
+   dup?`⚠️ ${v.typ=="geld"?"Für dieses Datum gibt es schon eine Zahlung, sie wird ersetzt":"Für diesen Monat gibt es schon Werte, sie werden ersetzt"}.`:""].filter(Boolean);
+  return`<section data-entwurf class="karte" style="background:var(--feld);margin-bottom:14px"><h3 style="margin-bottom:8px">${v.typ=="geld"?"Bezugsnachweis (Geld)":"Zeitnachweis"}${v.monat?" · "+monTxt(v.monat):""}</h3>${msg.map(m=>`<p class="klein ${m.startsWith("✓")?"":"hinweis"}" style="margin-bottom:8px">${m}</p>`).join("")}${zettelForm(v,{i,datei:i,archiv:archivModus,archivNur:archivModus})}</section>`}).join("");
+ if(!d.open)d.showModal()}
+$("#dialog").addEventListener("close",()=>{ENTW=[]});
+document.addEventListener("change",ev=>{const t=ev.target;if(!t.matches("[data-foto]")||!t.files.length)return;const f=[...t.files];t.value="";fotoLesen(f,t.hasAttribute("data-archiv"))});
+
+/* ---------- Monatswerte vom Lohnzettel (Salden, KVP, Firmenradl) ---------- */
+const MKEY="lt-monate";let M={};try{M=JSON.parse(localStorage.getItem(MKEY))||{}}catch(e){}if(typeof M!="object"||Array.isArray(M))M={};
+const sichereM=()=>{try{localStorage.setItem(MKEY,JSON.stringify(M))}catch(e){alert("Speichern fehlgeschlagen!")}};
+const KONTEN=[["azk","AZK","Arbeitszeitkonto"],["pzk","PZK","Persönliches AZK"],["flexi","Flexi","Flexi-Saldo"],["ueb","Übergabezeit","Übergabesaldo"]];
+const ZEIT_F=[...KONTEN.flatMap(([k,n])=>[[k+"_l",n+" lfd."],[k+"_g",n+" gesamt"]]),["ns","Nachtschichten (Jahr)"],["nsh","NschG-Std. kum."],["url","Urlaubsrest (Tage)"]];
+const GELD_F=[["kvp","KVP","VPrpfl"],["radl","Firmenradl","BezUmRad"],["brutto","Brutto"],["abz","Abzüge"]];
+const NS_ZIEL=50;
+const monTxt=k=>MON[+k.slice(5)-1]+" "+k.slice(0,4);
+const monate=()=>Object.keys(M).filter(k=>/^\d{4}-\d\d$/.test(k)).sort();
+const sfmt=v=>v==null||!isFinite(v)?"–":nf(v,2).replace(/,00$/,"");
+const vz=v=>v==null?"":(v>0?"+":"")+sfmt(v);
+function kontoReihe(k){if(k=="azk"){return hoursSeries().map(x=>({k:x.k,g:x.s,l:x.d}))}
+ if(k=="ns")return monate().filter(m=>M[m].zeit?.ns!=null).map(m=>({k:m,g:M[m].zeit.ns}));
+ return monate().filter(m=>M[m].zeit?.[k+"_g"]!=null).map(m=>({k:m,g:M[m].zeit[k+"_g"],l:M[m].zeit[k+"_l"]}))}
+function letzter(k){const r=kontoReihe(k);return r[r.length-1]||null}
+function salJahr(y){const ms=monate().filter(m=>m.startsWith(y+""));const z=ms.filter(m=>M[m].zeit),g=ms.filter(m=>M[m].geld);
+ const out={y,nz:z.length,ng:g.length};
+ KONTEN.forEach(([k])=>{const r=kontoReihe(k).filter(x=>x.k.startsWith(y+""));out[k]={ende:r.length?r[r.length-1].g:null,delta:r.length?r.reduce((s,x)=>s+(x.l||0),0):null,n:r.length}});
+ const ns=kontoReihe("ns").filter(x=>x.k.startsWith(y+""));out.ns=ns.length?Math.max(...ns.map(x=>x.g)):null;
+ const nsh=z.map(m=>M[m].zeit.nsh).filter(v=>v!=null);out.nsh=nsh.length?Math.max(...nsh):null;
+ out.kvp=g.reduce((s,m)=>s+(M[m].geld.kvp||0),0);out.radl=g.reduce((s,m)=>s+(M[m].geld.radl||0),0);
+ out.brutto=g.reduce((s,m)=>s+(M[m].geld.brutto||0),0);out.abz=g.reduce((s,m)=>s+(M[m].geld.abz||0),0);return out}
+function nsKarte(v){const n=v??0,pct=Math.min(100,n/NS_ZIEL*100);
+ return`<div class="unter" style="gap:6px"><div class="kopf"><span class="zahl" style="font-size:22px">${sfmt(n)} von ${NS_ZIEL}</span><span class="${n>=NS_ZIEL?"pos":"leise"} klein">${n>=NS_ZIEL?"✓ 4 Urlaubstage erreicht":`noch ${sfmt(NS_ZIEL-n)} bis 4 Urlaubstage`}</span></div>
+  <div class="balken" role="img" aria-label="${sfmt(n)} von ${NS_ZIEL} Nachtschichten"><i style="width:${pct}%"></i></div></div>`}
+let salWahl="azk",salYr=null;
+function saldenSeite(){
+ const ms=monate(),lm=ms.filter(m=>M[m].zeit).pop(),yrs=[...new Set([...ms.map(m=>+m.slice(0,4)),...hoursSeries().map(x=>+x.k.slice(0,4))])].sort((a,b)=>a-b);
+ if(salYr==null||!yrs.includes(salYr))salYr=yrs[yrs.length-1]??+now().slice(0,4);
+ let h=`<div class="kopf"><h1>Salden</h1>${lm?`<span class="leise klein">Stand ${monTxt(lm)}</span>`:""}</div>`;
+ if(!lm)h+=`<p class="hinweis">Noch kein Zeitnachweis eingelesen. Fotografier ihn auf „Erfassen“, dann erscheinen hier AZK, PZK, Flexi, Übergabezeit und Nachtschichten.</p>`;
+ h+=`<div class="kacheln">${KONTEN.map(([k,n,lang])=>{const l=letzter(k);return`<button class="kachel" data-sal="${k}" aria-pressed="${salWahl==k}"><span class="leise klein">${n}</span><span class="zahl">${l?sfmt(l.g):"–"}<small> Std</small></span><span class="klein ${l?.l<0?"neg":"leise"}">${l?.l!=null&&l.l!==0?vz(l.l)+" im "+MON[+l.k.slice(5)-1].slice(0,3)+".":l?MON[+l.k.slice(5)-1]+" "+l.k.slice(0,4):"noch nichts"}</span></button>`}).join("")}</div>`;
+ const nsL=letzter("ns");
+ h+=`<section class="karte unter"><div class="kopf"><h2>Nachtschichten ${nsL?nsL.k.slice(0,4):""}</h2><button class="knopf" style="min-height:36px;padding:4px 12px" data-sal="ns" aria-pressed="${salWahl=="ns"}">Verlauf</button></div>${nsKarte(nsL?.g)}${lm&&M[lm].zeit.nsh!=null?`<p class="leise klein">NschG-Stunden ${lm.slice(0,4)}: ${sfmt(M[lm].zeit.nsh)} · Urlaubsrest ${sfmt(M[lm].zeit.url)} Tage</p>`:""}</section>`;
+ const r=kontoReihe(salWahl),nm=salWahl=="ns"?"Nachtschichten":KONTEN.find(x=>x[0]==salWahl)[1];let ly="";
+ h+=diag(nm+" im Verlauf",salWahl=="ns"?"Jahresstand":"Stand in Stunden",lineChart(r.map(x=>{const y=x.k.slice(0,4),xl=r.length>24?(y!=ly&&+y%2==0?"'"+y.slice(2):""):(y!=ly||x.k.endsWith("01")?MON[+x.k.slice(5)-1].slice(0,3)+" '"+y.slice(2):"");ly=y;return{v:x.g,tip:`${monTxt(x.k)}\n${nm}: ${sfmt(x.g)}${x.l!=null?` (${vz(x.l)})`:""}`,xl}}),C_LOHN,v=>nf(v,0),salWahl=="azk"),`<p class="leise klein">Oben eine Kachel antippen, um ein anderes Konto zu zeigen.</p>`);
+ const i=yrs.indexOf(salYr),s=salJahr(salYr);
+ h+=`<section class="unter"><h2>Jahresstatistik</h2>${steuer(`${salYr}<small>Kalenderjahr</small>`,i>0,i<yrs.length-1).replace(/data-s=/g,"data-sy=")}
+  <div class="zweispaltig"><div class="karte"><dl class="zeilen" style="margin:0">${KONTEN.map(([k,n])=>zeile(n+` <small>${s[k].n?s[k].n+(s[k].n==1?" Monat":" Monate"):""}</small>`,s[k].ende!=null?`${sfmt(s[k].ende)} <small>(${vz(s[k].delta)||"±0"})</small>`:"–")).join("")}
+   ${zeile("Nachtschichten",s.ns!=null?sfmt(s.ns)+(s.ns>=NS_ZIEL?" <small>✓ 4 Tage</small>":""):"–")}${zeile("NschG-Stunden",s.nsh!=null?sfmt(s.nsh):"–")}</dl><p class="leise klein" style="margin-top:6px">Stand am Jahresende bzw. im letzten erfassten Monat, in Klammern die Summe der Monatsbewegungen.</p></div>
+  <div class="karte"><dl class="zeilen" style="margin:0">${zeile("KVP",s.ng?eur(Math.round(s.kvp*100))+" €":"–",1)}${zeile("Firmenradl",s.ng?eur(Math.round(s.radl*100))+" €":"–")}${zeile("Brutto",s.ng?eur(Math.round(s.brutto*100))+" €":"–")}${zeile("Abzüge",s.ng?eur(Math.round(s.abz*100))+" €":"–")}${zeile("Bezugsnachweise",s.ng)}</dl><p class="leise klein" style="margin-top:6px">Summen aus den eingelesenen Bezugsnachweisen (Abrechnungsmonat).</p></div></div></section>`;
+ h+=`<section class="unter"><div class="kopf"><h2>Monate</h2><span class="leise klein">antippen ändert</span></div><ul class="liste">${ms.slice().reverse().map(m=>{const z=M[m].zeit,g=M[m].geld;return`<li><button data-monat="${m}"><span>${monTxt(m)}</span><span class="zahl">${z?.azk_g!=null?sfmt(z.azk_g)+" Std":""}</span><span class="klein">${[z?"Zeit":"",g?"Geld":""].filter(Boolean).join(" + ")}</span><span class="klein rechts">${g?.kvp?"KVP "+sfmt(g.kvp)+" €":""}${g?.radl?` · Radl ${sfmt(g.radl)} €`:""}</span></button></li>`}).join("")||`<li class="leer">Noch keine Monate</li>`}</ul>
+  <button class="knopf" data-monat="neu">Monat von Hand eintragen</button>
+  <details><summary>Alle AZK-Buchungen</summary>${liste(E.filter(e=>e.h||e.s!=null).sort((a,b)=>b.d.localeCompare(a.d)))}</details></section>`;
+ return h}
+
+/* ---------- Formular für Zettel (Geld / Zeit) ---------- */
+const fld=(n,l,v,u="",ph="")=>`<div class="feld"><label for="z-${n}-${fk}">${l}</label><div class="eingabe"><input id="z-${n}-${fk}" name="${n}" inputmode="decimal" autocomplete="off" placeholder="${ph}" value="${v!=null&&v!==""?String(v).replace(".",","):""}">${u?`<b>${u}</b>`:""}</div></div>`;
+const paare=l=>{let o="";for(let i=0;i<l.length;i+=2)o+=`<div class="paar">${l[i]}${l[i+1]||""}</div>`;return o};
+function zettelForm(v,o={}){fk++;const z=v.z||{},mon=v.monat||now().slice(0,7);
+ const archiv=o.datei!=null?`<label class="haken"><input type="checkbox" name="archiv" ${o.archiv?"checked":""}><span>Foto im Zettelarchiv speichern<br><small class="leise">Sonst verwirft die App das Foto nach dem Speichern.</small></span></label>`:"";
+ const knoepfe=`<div class="knoepfe">${o.datei!=null||o.neu?`<button type="button" class="knopf" data-tun="verwerfen">Verwerfen</button>`:`<button type="button" class="knopf" data-tun="abbrechen">Abbrechen</button>`}<button class="knopf haupt">Speichern</button></div>${o.archivNur?`<button type="button" class="knopf" data-tun="nurarchiv">Nur ins Archiv, nichts eintragen</button>`:""}${o.loeschbar?`<button type="button" class="knopf weg" data-tun="monatweg">Monatswerte löschen</button>`:""}`;
+ const mfeld=`<div class="feld"><label for="z-m-${fk}">${v.typ=="geld"?"Abrechnungsmonat":"Monat"}</label><div class="eingabe"><input id="z-m-${fk}" name="monat" type="month" value="${mon}"></div></div>`;
+ if(v.typ=="geld"){const e=v.e||{};return`<form data-form="zettel" data-typ="geld" data-i="${o.i??""}" novalidate>
+  <div class="chips" role="group" aria-label="Art">${["g","u","w","s"].map(a=>`<button type="button" data-art="${a}" aria-pressed="${a==(e.t||"g")}">${ART[a]}</button>`).join("")}</div><input type="hidden" name="art" value="${e.t||"g"}">
+  <div class="feld"><label for="z-a-${fk}">Auszahlung (netto)</label><div class="eingabe gross"><input id="z-a-${fk}" name="amt" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${e.a?eur(e.a).replace(/\./g,""):""}"><b>€</b></div></div>
+  <div class="paar"><div class="feld"><label for="z-d-${fk}">Valutatag</label><div class="eingabe"><input id="z-d-${fk}" name="date" type="date" value="${e.d||now()}"></div></div>${mfeld}</div>
+  ${paare(GELD_F.map(([k,l])=>fld(k,l,z[k],"€",k=="radl"?"z. B. -123,61":"")))}
+  ${archiv}${knoepfe}</form>`}
+ return`<form data-form="zettel" data-typ="zeit" data-i="${o.i??""}" novalidate>${mfeld}
+  ${paare(KONTEN.flatMap(([k,n])=>[fld(k+"_l",n+" lfd.",z[k+"_l"],"Std"),fld(k+"_g",n+" gesamt",z[k+"_g"],"Std")]))}
+  ${paare([fld("ns","Nachtschichten",z.ns,"",""),fld("nsh","NschG-Std. kum.",z.nsh,"Std"),fld("url","Urlaubsrest",z.url,"Tage")])}
+  ${archiv}${knoepfe}</form>`}
+function oeffneMonat(m){const d=$("#dialog");if(m=="neu"){d.innerHTML=`<h2>Monat eintragen</h2>`+zettelForm({typ:"zeit",monat:now().slice(0,7)},{neu:true});d.showModal();return}
+ const x=M[m]||{};d.innerHTML=`<h2>${monTxt(m)}</h2>`+(x.zeit?`<h3 style="margin:4px 0 10px">Zeitnachweis</h3>`+zettelForm({typ:"zeit",monat:m,z:x.zeit},{loeschbar:true}):"")+(x.geld?`<h3 style="margin:18px 0 10px">Bezugsnachweis</h3>`+zettelForm({typ:"geld",monat:m,z:x.geld,e:E.find(e=>e.id==x.geld.id)||{d:x.geld.datum,a:Math.round((x.geld.netto||0)*100),t:"g"}},{loeschbar:true}):"");d.showModal()}
+const zn=(f,n)=>{const v=f.elements[n]?.value;if(v==null)return undefined;const x=num(v);return Number.isNaN(x)?NaN:x};
+async function speichereZettel(f,nurArchiv){const typ=f.dataset.typ;if(typ=="?")nurArchiv=true;const m=f.elements.monat.value,i=f.dataset.i;
+ if(!/^\d{4}-\d\d$/.test(m))return toast("Bitte Monat wählen");
+ const datei=i!==""?ENTW[+i]?.datei:null,arch=nurArchiv||f.elements.archiv?.checked;
+ if(!nurArchiv){const z={};for(const [k] of (typ=="geld"?GELD_F:ZEIT_F)){const v=zn(f,k);if(Number.isNaN(v))return toast("Zahl unklar: "+(typ=="geld"?GELD_F:ZEIT_F).find(x=>x[0]==k)[1]);if(v!=null)z[k]=v}
+  if(typ=="geld"){const a=num(f.elements.amt.value),d=f.elements.date.value,t=f.elements.art.value;if(!(a>0))return toast("Bitte Auszahlung eingeben");if(!d)return toast("Bitte Valutatag wählen");
+   const id="c"+d.replace(/-/g,"")+t,alt=M[m]?.geld?.id;E=E.filter(e=>e.id!=id&&e.id!=alt);E.push({id,d,a:Math.round(a*100),t,n:`Abrechnung ${m.slice(5)}/${m.slice(0,4)}`});
+   M[m]={...M[m],geld:{...z,netto:a,datum:d,id}}}
+  else{M[m]={...M[m],zeit:z};const id="z"+m.replace("-","");E=E.filter(e=>!(e.id==id||e.t=="h"&&e.d.slice(0,7)==m&&/^[hz]\d{6}$/.test(e.id)));
+   if(z.azk_l!=null||z.azk_g!=null){const y=+m.slice(0,4),mo=+m.slice(5);E.push(clean({id,d:`${m}-${String(new Date(y,mo,0).getDate()).padStart(2,"0")}`,a:0,t:"h",h:z.azk_l||0,s:z.azk_g??null,n:`Zeitnachweis ${m.slice(5)}/${m.slice(0,4)}`}))}}
+  save();sichereM()}
+ if(arch&&datei){try{await archivSpeichern(datei,m,typ)}catch(e){alert("Foto konnte nicht im Archiv gespeichert werden: "+(e.message||e))}}
+ if(i!=="")ENTW[+i]=null;
+ const box=f.closest("[data-entwurf]");if(box){box.remove();if(!$("#dialog [data-entwurf]"))$("#dialog").close()}else $("#dialog").close();
+ render();toast(nurArchiv?"Im Zettelarchiv gespeichert":arch&&datei?"Gespeichert, Foto im Archiv":"Gespeichert")}
+document.addEventListener("submit",ev=>{const f=ev.target.closest("[data-form=zettel]");if(!f)return;ev.preventDefault();ev.stopImmediatePropagation();speichereZettel(f)},true);
+
+/* ---------- Zettelarchiv (nur lokal, IndexedDB) ---------- */
+function idb(){return new Promise((ok,no)=>{const r=indexedDB.open("lt-archiv",1);r.onupgradeneeded=()=>r.result.createObjectStore("zettel",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+async function archiv(mode,fn){const db=await idb();return new Promise((ok,no)=>{const tx=db.transaction("zettel",mode),r=fn(tx.objectStore("zettel"));tx.oncomplete=()=>{db.close();ok(r?.result)};tx.onerror=()=>no(tx.error)})}
+async function verkleinern(file){const bmp=await createImageBitmap(file,{imageOrientation:"from-image"}),k=Math.min(1,1800/Math.max(bmp.width,bmp.height)),c=document.createElement("canvas");
+ c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);bmp.close?.();
+ const b=await new Promise(ok=>c.toBlob(ok,"image/jpeg",.72));c.width=c.height=0;return b}
+async function archivSpeichern(file,monat,typ){const blob=await verkleinern(file);try{await navigator.storage?.persist?.()}catch(e){}
+ await archiv("readwrite",s=>s.put({id:uid(),monat,typ,blob,zeit:Date.now()}))}
+let archivURLs=[];
+async function archivFuellen(){const ziel=$("#archivliste");if(!ziel)return;archivURLs.forEach(URL.revokeObjectURL);archivURLs=[];
+ let alle=[];try{alle=await archiv("readonly",s=>s.getAll())}catch(e){ziel.innerHTML=`<p class="hinweis">Archiv nicht verfügbar: ${esc(e.message||e)}</p>`;return}
+ if(!$("#archivliste"))return;
+ const gr={};alle.forEach(z=>(gr[z.monat]=gr[z.monat]||[]).push(z));
+ const jahre=[...new Set(Object.keys(gr).map(m=>m.slice(0,4)))].sort().reverse();
+ let groesse=alle.reduce((s,z)=>s+(z.blob?.size||0),0);
+ ziel.innerHTML=(alle.length?`<p class="leise klein">${alle.length} Zettel · ${nf(groesse/1048576,1)} MB auf diesem Gerät</p>`:`<p class="leise">Noch keine Zettel im Archiv.</p>`)+
+ jahre.map(y=>`<section class="unter"><h2>${y}</h2>${Object.keys(gr).filter(m=>m.startsWith(y)).sort().reverse().map(m=>`<div class="karte unter" style="gap:10px"><div class="kopf"><h3>${MON[+m.slice(5)-1]}</h3><span class="leise klein">${gr[m].length} ${gr[m].length==1?"Zettel":"Zettel"}</span></div><div class="daumen">${gr[m].sort((a,b)=>a.typ.localeCompare(b.typ)).map(z=>{const u=URL.createObjectURL(z.blob);archivURLs.push(u);return`<button data-zettel="${z.id}"><img src="${u}" alt="${z.typ=="geld"?"Bezugsnachweis":"Zeitnachweis"} ${monTxt(m)}" loading="lazy"><span class="klein">${z.typ=="geld"?"Geld":z.typ=="zeit"?"Zeit":"Zettel"}</span></button>`}).join("")}</div></div>`).join("")}</section>`).join("")}
+async function zeigeZettel(id){const z=(await archiv("readonly",s=>s.getAll())).find(x=>x.id==id);if(!z)return;const u=URL.createObjectURL(z.blob),d=$("#dialog");
+ d.innerHTML=`<h2>${z.typ=="geld"?"Bezugsnachweis":z.typ=="zeit"?"Zeitnachweis":"Zettel"} ${monTxt(z.monat)}</h2><a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="" style="width:100%;border-radius:10px;display:block"></a><p class="leise klein" style="margin:8px 0 14px">Bild antippen öffnet es groß.</p>
+  <div class="feld"><label for="zm">Monat</label><div class="eingabe"><input id="zm" type="month" value="${z.monat}" data-zmonat="${z.id}"></div></div>
+  <div class="knoepfe" style="margin-top:14px"><button class="knopf" data-tun="abbrechen">Schließen</button><button class="knopf weg" data-zweg="${z.id}">Löschen</button></div>`;
+ d.addEventListener("close",()=>URL.revokeObjectURL(u),{once:true});d.showModal()}
+function archivSeite(){return`<div class="kopf"><h1>Zettelarchiv</h1></div>
+ <section class="karte unter"><div class="foto"><label class="knopf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Zettel ins Archiv hochladen<input type="file" data-foto data-archiv accept="image/*" multiple></label><div id="fotostatus" class="fotostatus" role="status" hidden></div></div>
+ <p class="leise klein">Die App liest die Zettel aus, ordnet sie dem Monat zu und speichert die Fotos nur hier, nur auf diesem Gerät. Werte übernehmen ist dabei freiwillig. Fotos aus „Erfassen“ landen nur hier, wenn du das Häkchen setzt. Das Archiv ist nicht im Backup enthalten.</p></section>
+ <div id="archivliste" class="seite" style="padding:0"><p class="leise">Lade Archiv …</p></div>`}
+
+const VIEWS=["erfassen","jahr","verlauf","salden","archiv","einstellungen"];
+function route(){let v=location.hash.slice(1);if(v=="stunden")v="salden";view=VIEWS.includes(v)?v:"erfassen";render();scrollTo(0,0)}
 addEventListener("hashchange",route);route();
 </script></body></html>
